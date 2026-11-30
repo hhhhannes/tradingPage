@@ -150,6 +150,16 @@ td.d{white-space:nowrap}
 .sig{font-size:.84rem;white-space:nowrap}
 .st{font-size:.8rem;color:var(--muted);white-space:nowrap}
 .chip .up,.chip .dn{font-weight:600}
+#qt table{min-width:1040px}
+/* Quotes section breaks out of the reading column so the table fits without horizontal scrolling */
+#kurse{--qw:min(1400px,calc(100vw - 48px));width:var(--qw);margin-left:calc((100% - var(--qw)) / 2)}
+#kurse .lede,#kurse .note{max-width:68ch}
+.entry{width:84px;font:inherit;font-family:var(--f-mono);font-size:.84rem;text-align:right;padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg)}
+.entry:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.entry.set{border-color:var(--accent);background:var(--accent-soft)}
+.stopv{font-weight:600}
+#qt td small.sub{display:block;color:var(--muted);font-size:.74rem;font-weight:400}
+.hit{color:var(--sell);font-weight:600}
 
 </style>
 
@@ -212,7 +222,7 @@ td.d{white-space:nowrap}
     <span class="stamp" id="q-stamp"></span>
   </div>
   <div class="tbl" id="qt"></div>
-  <p class="note">Kurse von Yahoo Finance, Schlusskurse bzw. letzter verfügbarer Kurs, nicht in Echtzeit. <strong>Trend</strong> = Kurs über der 20-Tage-Linie. <strong>Stop</strong> = Kurs minus 2× ATR(14); nach dem Kauf auf den Einstiegskurs beziehen. Aktualisieren: <code>python scripts/update_quotes.py</code> (läuft auf GitHub automatisch).</p>
+  <p class="note">Kurse von Yahoo Finance, Schlusskurse bzw. letzter verfügbarer Kurs, nicht in Echtzeit. <strong>Trend</strong> = Kurs über der 20-Tage-Linie. <strong>Einstieg</strong>: eigenen Kaufkurs eintragen (Enter oder Feld verlassen, leeren = löschen). Er wird nur in diesem Browser gespeichert. <strong>Stop</strong> = Einstieg minus 2× ATR(14), mit der ATR vom Tag der Eingabe fest eingefroren; ab +8 % Gewinn steht der Stop auf dem Einstandskurs. Ohne Einstieg zeigt die Spalte nur einen Vorschlag (aktueller Kurs minus 2× ATR). Aktualisieren: <code>python scripts/update_quotes.py</code> (läuft auf GitHub automatisch).</p>
 </section>
 
 <section>
@@ -292,11 +302,15 @@ td.d{white-space:nowrap}
   ];
   // Watchlist: kein belegtes saisonales Fenster, nur Kurse und Termine
   const watchEvents = [
+    ["2026-12-09","est","SpaceX (SPCX)","Ende der Haltefrist (Lock-up, ~180 Tage nach Börsengang) · Altaktionäre dürfen verkaufen"],
     ["2026-12-14","est","Anthropic (ANT)","Ende der Quiet Period nach dem Börsengang · erste Analysten-Einstufungen"],
+    ["2026-12-16","est","Micron (MU)","Quartalszahlen Q1 (Geschäftsjahr 2027)"],
     ["2027-01-04","est","Tesla (TSLA)","Auslieferungszahlen Q4"],
     ["2027-01-04","","Zalando (ZAL)","Januar historisch schwach: 9 von 12 Jahren im Minus · nicht im Januar kaufen"],
     ["2027-01-27","est","Tesla (TSLA)","Quartalszahlen Q4"],
     ["2027-03-04","est","Zalando (ZAL)","Jahreszahlen 2026 und Ausblick"],
+    ["2027-03-04","est","VAT Group (VACN)","Jahreszahlen 2026 und Ausblick"],
+    ["2027-03-18","est","Micron (MU)","Quartalszahlen Q2 (Geschäftsjahr 2027)"],
     ["2027-05-18","est","Anthropic (ANT)","Ende der Haltefrist (Lock-up) · Altaktionäre dürfen verkaufen"]
   ];
   const ST = {ok:["t-ok","bestätigt"],cal:["t-cal","Kalender"],est:["t-est","geschätzt"]};
@@ -454,7 +468,35 @@ td.d{white-space:nowrap}
       <span>Tag ${pf(spx.day)}</span><span>Woche ${pf(spx.week)}</span><span>Monat ${pf(spx.month)}</span>
       <span class="act ${o50?"buy":"half"}">${o50?"über":"unter"} 50-Tage-Linie</span>
       <span class="act ${o200?"buy":"sell"}">${o200?"über 200-Tage-Linie · volle Positionen ok":"unter 200-Tage-Linie · nur halbe Positionen"}</span>`;
-  } else mkt.hidden = true;
+  }
+  // Gold price (front-month future) as its own line in the market bar
+  const gold = Q.find(q=>q.symbol==="GC=F");
+  if(gold){
+    const gTrend = gold.sma20!=null ? (gold.price>gold.sma20) : null;
+    mkt.insertAdjacentHTML("beforeend", `<span style="flex-basis:100%;height:0"></span>
+      <span>Gold <b>$${nf(gold.price,0)}</b> <small style="color:var(--muted)">/ Unze</small></span>
+      <span>Tag ${pf(gold.day)}</span><span>Woche ${pf(gold.week)}</span><span>Monat ${pf(gold.month)}</span>
+      ${gTrend==null?"":`<span class="act ${gTrend?"buy":"half"}">${gTrend?"über":"unter"} 20-Tage-Linie</span>`}`);
+  }
+  if(!spx && !gold) mkt.hidden = true;
+
+  // ── Own entry prices (stored only in this browser) ────────────────
+  const EKEY = "tp-entries";
+  let entries = {};
+  try { entries = JSON.parse(localStorage.getItem(EKEY)) || {}; } catch(e) { entries = {}; }
+  const saveEntries = () => { try { localStorage.setItem(EKEY, JSON.stringify(entries)); } catch(e) {} };
+  const parseNum = s => { const v = parseFloat(String(s).trim().replace(/['’\s]/g,"").replace(",", ".")); return isFinite(v) && v>0 ? v : null; };
+  // Rule 3: entry − 2×ATR (ATR frozen at entry), breakeven once +8 % was reached
+  const stopOf = q => {
+    const e = entries[q.symbol];
+    if(!e) return null;
+    const gain = (q.price - e.p) / e.p * 100;
+    if(gain >= 8 && !e.be){ e.be = true; saveEntries(); }   // ratchet: never moves back down
+    const atr = e.atr ?? q.atr14;
+    const initial = atr!=null ? e.p - 2*atr : null;
+    const stop = e.be ? Math.max(e.p, initial ?? -Infinity) : initial;
+    return {entry:e.p, gain, stop, be:!!e.be, hit: stop!=null && q.price <= stop, dist: stop!=null ? (q.price-stop)/q.price*100 : null};
+  };
 
   let filter = "relevant", sortKey = null, sortDir = "desc";
   function renderQuotes(){
@@ -463,20 +505,30 @@ td.d{white-space:nowrap}
       return;
     }
     let list = Q.filter(q=>q.group!=="Markt").map(q=>{ const r=q.group==="Watchlist"?"watch":rowOf(q.group), st=status(r); return {q,r,st,sig:signal(q,st)}; });
-    if(filter==="active") list = list.filter(x=>x.st.k==="in");
-    if(filter==="relevant") list = list.filter(x=>x.st.k==="in" || x.st.k==="watch" || (x.st.k==="pre" && x.st.toEntry<=30));
+    const owned = x => !!entries[x.q.symbol];
+    if(filter==="active") list = list.filter(x=>x.st.k==="in" || owned(x));
+    if(filter==="relevant") list = list.filter(x=>x.st.k==="in" || owned(x) || x.st.k==="watch" || (x.st.k==="pre" && x.st.toEntry<=30));
     let html = `<table><thead><tr><th>Titel</th><th class="n">Kurs</th>`+
       ["day:Tag","week:Woche","month:Monat"].map(s=>{const [k,l]=s.split(":");return `<th class="n"><button type="button" data-k="${k}"${sortKey===k?` data-dir="${sortDir}"`:""}>${l}</button></th>`;}).join("")+
-      `<th>30 Tage</th><th class="n">20T-Linie</th><th class="n">Stop (2×ATR)</th><th>Fahrplan</th><th>Signal</th></tr></thead><tbody>`;
+      `<th>30 Tage</th><th class="n">20T-Linie</th><th class="n">Einstieg</th><th class="n">Stop-Loss</th><th>Fahrplan</th><th>Signal</th></tr></thead><tbody>`;
     const line = ({q,st,sig})=>{
-      const stop = q.atr14!=null ? q.price-2*q.atr14 : null;
+      const my = stopOf(q);
+      if(my && my.hit) sig = ['act sell','Stop erreicht · verkaufen'];
+      const stopCell = my
+        ? (my.stop==null ? "–"
+          : `<span class="stopv${my.hit?" hit":""}">${nf(my.stop)}</span>`+
+            `<small class="sub">${my.be?"Einstand (≥ +8 %)":"Einstieg − 2×ATR"} · ${my.hit?"unterschritten":`${nf(my.dist,1)} % entfernt`}</small>`)
+        : (q.atr14==null ? "–"
+          : `<span style="color:var(--muted)">${nf(q.price-2*q.atr14)}</span><small class="sub">Vorschlag (−${nf(2*q.atr14/q.price*100,1)} %)</small>`);
+      const entryCell = `<input class="entry${my?" set":""}" type="text" inputmode="decimal" data-sym="${q.symbol}" value="${my?nf(my.entry):""}" placeholder="Kaufkurs" aria-label="Einstiegspreis ${q.symbol}">`+
+        (my ? `<small class="sub">${pf(my.gain)}</small>` : "");
       const plan = st.k==="in" ? (st.half?"im Depot · halb":"im Depot") : st.k==="pre" ? `ab ${fmt(st.start)}` : st.k==="done"?"verkauft":st.k==="watch"?"Watchlist":"";
       const cur = q.currency==="USD"?"$":q.currency==="CHF"?"CHF ":q.currency==="EUR"?"€":(q.currency||"")+" ";
       return `<tr><td class="nm"><span class="mono" style="font-weight:600">${q.symbol}</span><small>${q.name}</small></td>
         <td class="n">${cur}${nf(q.price)}</td><td class="n">${pf(q.day)}</td><td class="n">${pf(q.week)}</td><td class="n">${pf(q.month)}</td>
         <td>${spark(q.spark,(q.month ?? q.week ?? q.day ?? 0)>=0)}</td>
         <td class="n">${q.sma20==null?"–":`<span class="${q.price>q.sma20?"up":"dn"}">${q.price>q.sma20?"▲":"▼"}</span> ${nf(q.sma20)}`}</td>
-        <td class="n">${stop==null?"–":`${nf(stop)} <small style="color:var(--muted)">(−${nf(2*q.atr14/q.price*100,1)} %)</small>`}</td>
+        <td class="n">${entryCell}</td><td class="n">${stopCell}</td>
         <td class="st">${plan}${q.group!==q.symbol && q.group!=="Watchlist" ? `<small style="display:block">Gruppe ${lab(rowOf(q.group))}</small>` : ""}</td><td class="sig"><span class="${sig[0]}">${sig[1]}</span></td></tr>`;
     };
     if(sortKey){
@@ -485,19 +537,30 @@ td.d{white-space:nowrap}
     } else {
       // gruppiert nach Status im Fahrplan, innerhalb nach Datum
       const sections = [
-        ["Im Depot", x=>x.st.k==="in", x=>x.st.toExit ?? 1e9],
-        ["Nächste Einstiege", x=>x.st.k==="pre", x=>x.st.toEntry],
-        ["Watchlist · kein saisonales Fenster", x=>x.st.k==="watch", ()=>0],
-        ["Fenster vorbei", x=>x.st.k==="done", ()=>0]
+        ["Im Depot", x=>x.st.k==="in" || owned(x), x=>x.st.toExit ?? 1e9],
+        ["Nächste Einstiege", x=>x.st.k==="pre" && !owned(x), x=>x.st.toEntry],
+        ["Watchlist · kein saisonales Fenster", x=>x.st.k==="watch" && !owned(x), ()=>0],
+        ["Fenster vorbei", x=>x.st.k==="done" && !owned(x), ()=>0]
       ];
       sections.forEach(([title,test,key])=>{
         const items = list.filter(test).sort((a,b)=>key(a)-key(b));
         if(!items.length) return;
-        html += `<tr class="grp"><td colspan="10">${title}</td></tr>` + items.map(line).join("");
+        html += `<tr class="grp"><td colspan="11">${title}</td></tr>` + items.map(line).join("");
       });
     }
-    if(!list.length) html += '<tr><td colspan="10" style="color:var(--muted)">Keine Titel in diesem Filter.</td></tr>';
+    if(!list.length) html += '<tr><td colspan="11" style="color:var(--muted)">Keine Titel in diesem Filter.</td></tr>';
     qt.innerHTML = html + "</tbody></table>";
+    qt.querySelectorAll("input.entry").forEach(inp=>{
+      const commit = ()=>{
+        const sym = inp.dataset.sym, v = parseNum(inp.value), q = Q.find(x=>x.symbol===sym), old = entries[sym];
+        if(v==null){ if(!old) return; delete entries[sym]; }
+        else if(old && Math.abs(old.p-v)<1e-9) return;
+        else entries[sym] = {p:v, atr:q && q.atr14!=null ? q.atr14 : null, t:Date.now()};  // freeze today's ATR
+        saveEntries(); renderQuotes();
+      };
+      inp.addEventListener("change", commit);
+      inp.addEventListener("keydown", e=>{ if(e.key==="Enter") inp.blur(); });
+    });
     qt.querySelectorAll("th button").forEach(b=>b.addEventListener("click",()=>{
       const k=b.dataset.k;
       if(sortKey!==k){ sortKey=k; sortDir="desc"; } else if(sortDir==="desc") sortDir="asc"; else sortKey=null;

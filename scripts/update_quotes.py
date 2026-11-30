@@ -42,7 +42,11 @@ TICKERS = [
     ("TSLA", "Tesla", "Watchlist"),
     ("ANT", "Anthropic", "Watchlist"),
     ("ZAL.DE", "Zalando", "Watchlist"),
+    ("MU", "Micron", "Watchlist"),
+    ("VACN.SW", "VAT Group", "Watchlist"),
+    ("SPCX", "SpaceX", "Watchlist"),
     ("^GSPC", "S&P 500", "Markt"),
+    ("GC=F", "Gold (USD/Unze)", "Watchlist"),
 ]
 
 URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?range=1y&interval=1d"
