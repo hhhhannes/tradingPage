@@ -541,7 +541,15 @@ td.d{white-space:nowrap}
           : `<span style="color:var(--muted)">${nf(q.price-2*q.atr14)}</span><small class="sub">Vorschlag (−${nf(2*q.atr14/q.price*100,1)} %)</small>`);
       const entryCell = `<input class="entry${my?" set":""}" type="text" inputmode="decimal" data-sym="${q.symbol}" value="${my?nf(my.entry):""}" placeholder="Kaufkurs" aria-label="Einstiegspreis ${q.symbol}">`+
         (my ? `<small class="sub">${pf(my.gain)}</small>` : "");
-      const plan = st.k==="in" ? (st.half?"im Depot · halb":"im Depot") : st.k==="pre" ? `ab ${fmt(st.start)}` : st.k==="done"?"verkauft":st.k==="watch"?(rj?"Saison nicht bestätigt":"Watchlist"):"";
+      const mine = !!entries[q.symbol];
+      // window open but no own entry price: proposal only, so no "hold" signals
+      if(st.k==="in" && !mine && !(my && my.hit)){
+        if(st.toExit!=null && st.toExit<=7) sig = ['st','Fenster endet · nicht mehr kaufen'];
+        else if(st.since>14) sig = q.sma20!=null && q.price>q.sma20 ? ['act buy','Einstieg noch möglich · über 20T-Linie'] : ['st','Kein Signal nach 2 Wochen · auslassen'];
+      }
+      if(st.k==="done" && mine && !(my && my.hit)) sig = ['act sell','Zeitstopp · verkaufen'];
+      const plan = mine && st.k==="pre" ? `im Depot · Fenster ab ${fmt(st.start)}` : mine && st.k==="done" ? "im Depot · Fenster vorbei"
+        : st.k==="in" ? (mine ? (st.half?"im Depot · halb":"im Depot") : (st.half?"Fenster offen · halbe Position":"Fenster offen")) : st.k==="pre" ? `ab ${fmt(st.start)}` : st.k==="done"?"verkauft":st.k==="watch"?(rj?"Saison nicht bestätigt":"Watchlist"):"";
       const cur = q.currency==="USD"?"$":q.currency==="CHF"?"CHF ":q.currency==="EUR"?"€":(q.currency||"")+" ";
       return `<tr><td class="nm"><span class="mono" style="font-weight:600">${q.symbol}</span><small>${q.name}</small></td>
         <td class="n">${cur}${nf(q.price)}</td><td class="n">${pf(q.day)}</td><td class="n">${pf(q.week)}</td><td class="n">${pf(q.month)}</td>
@@ -556,7 +564,8 @@ td.d{white-space:nowrap}
     } else {
       // gruppiert nach Status im Fahrplan, innerhalb nach Datum
       const sections = [
-        ["Im Depot", x=>x.st.k==="in" || owned(x), x=>x.st.toExit ?? 1e9],
+        ["Im Depot · eigener Kaufkurs", x=>owned(x), x=>x.st.toExit ?? 1e9],
+        ["Vorgeschlagen · Fenster offen, kein Kaufkurs eingetragen", x=>x.st.k==="in" && !owned(x), x=>x.st.toExit ?? 1e9],
         ["Nächste Einstiege", x=>x.st.k==="pre" && !owned(x), x=>x.st.toEntry],
         ["Watchlist · kein saisonales Fenster", x=>x.st.k==="watch" && !rejOf(x.q.symbol) && !owned(x), ()=>0],
         ["Saisonalität nicht bestätigt · kein Trade", x=>x.st.k==="watch" && rejOf(x.q.symbol) && !owned(x), ()=>0],
