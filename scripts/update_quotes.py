@@ -4,6 +4,7 @@ Ohne externe Abhängigkeiten (nur Standardbibliothek).
 Aufruf:  python scripts/update_quotes.py
 Die Webseite lädt quotes.js per <script>, funktioniert also auch lokal per file://.
 """
+import http.cookiejar
 import json
 import sys
 import time
@@ -11,34 +12,36 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-# Ticker -> Anzeigename. "group" verbindet den Kurs mit der Zeile im Fahrplan (index.html).
+# Ticker -> display name, group. The page links a quote to its plan row by symbol (plan.js);
+# group only separates plan symbols, watchlist and market indicators.
 TICKERS = [
-    ("AMZN", "Amazon", "AMZN"),
-    ("AAPL", "Apple", "AAPL"),
-    ("NVDA", "NVIDIA", "NVDA"),
-    ("AMD", "AMD", "AMD/ASML"),
-    ("ASML", "ASML", "AMD/ASML"),
-    ("WMT", "Walmart", "WMT"),
-    ("COST", "Costco", "COST"),
-    ("DE", "Deere", "DE"),
-    ("IWM", "Russell 2000 ETF", "IWM"),
-    ("NEM", "Newmont", "NEM/GOLD"),
-    ("B", "Barrick (ex GOLD)", "NEM/GOLD"),
-    ("NTR", "Nutrien", "NTR/CF"),
-    ("CF", "CF Industries", "NTR/CF"),
-    ("BKNG", "Booking", "BKNG/DAL"),
-    ("DAL", "Delta Air Lines", "BKNG/DAL"),
-    ("HD", "Home Depot", "HD/LOW"),
-    ("LOW", "Lowe's", "HD/LOW"),
-    ("XOM", "ExxonMobil", "Öl/VLO"),
-    ("CVX", "Chevron", "Öl/VLO"),
-    ("VLO", "Valero", "Öl/VLO"),
-    ("XLV", "Health Care ETF", "Defensiv"),
-    ("XLP", "Basiskonsum ETF", "Defensiv"),
-    ("NOVN.SW", "Novartis", "Defensiv"),
-    ("NESN.SW", "Nestlé", "Defensiv"),
-    ("RO.SW", "Roche", "Defensiv"),
-    ("URTH", "MSCI World ETF", "URTH"),
+    ("AMZN", "Amazon", "Plan"),
+    ("AAPL", "Apple", "Plan"),
+    ("NVDA", "NVIDIA", "Plan"),
+    ("AMD", "AMD", "Plan"),
+    ("ASML", "ASML", "Plan"),
+    ("WMT", "Walmart", "Plan"),
+    ("COST", "Costco", "Plan"),
+    ("DE", "Deere", "Plan"),
+    ("IWM", "Russell 2000 ETF", "Plan"),
+    ("NEM", "Newmont", "Plan"),
+    ("NTR", "Nutrien", "Plan"),
+    ("CF", "CF Industries", "Plan"),
+    ("BKNG", "Booking", "Plan"),
+    ("CVX", "Chevron", "Plan"),
+    ("VLO", "Valero", "Plan"),
+    ("XLV", "Health Care ETF", "Plan"),
+    ("XLP", "Basiskonsum ETF", "Plan"),
+    ("NESN.SW", "Nestlé", "Plan"),
+    ("URTH", "MSCI World ETF", "Plan"),
+    # seasonality not confirmed (see plan.js "rejected"): quotes only
+    ("B", "Barrick", "Watchlist"),
+    ("DAL", "Delta Air Lines", "Watchlist"),
+    ("HD", "Home Depot", "Watchlist"),
+    ("LOW", "Lowe's", "Watchlist"),
+    ("XOM", "ExxonMobil", "Watchlist"),
+    ("NOVN.SW", "Novartis", "Watchlist"),
+    ("RO.SW", "Roche", "Watchlist"),
     ("TSLA", "Tesla", "Watchlist"),
     ("ANT", "Anthropic", "Watchlist"),
     ("ZAL.DE", "Zalando", "Watchlist"),
@@ -50,6 +53,9 @@ TICKERS = [
 ]
 
 URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?range=1y&interval=1d"
+QUOTE_URL = ("https://query1.finance.yahoo.com/v7/finance/quote?symbols={}&crumb={}"
+             "&fields=earningsTimestampStart,isEarningsDateEstimate")
+HEADERS = {"User-Agent": "Mozilla/5.0"}
 OUT = Path(__file__).resolve().parent.parent / "quotes.js"
 
 
@@ -69,6 +75,30 @@ def fetch(symbol):
     for r in rows:
         daily[(r[0] + off) // 86400] = r
     return res["meta"], [daily[k] for k in sorted(daily)]
+
+
+def fetch_earnings(symbols):
+    """Next earnings date per symbol: {symbol: {"t": unix, "est": bool}}.
+
+    The quote endpoint needs a cookie and a crumb; any failure only drops the dates."""
+    jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    try:
+        opener.open(urllib.request.Request("https://fc.yahoo.com", headers=HEADERS), timeout=20)
+    except Exception:
+        pass  # only sets the cookie; answers 404
+    crumb = opener.open(urllib.request.Request("https://query1.finance.yahoo.com/v1/test/getcrumb",
+                                               headers=HEADERS), timeout=20).read().decode()
+    url = QUOTE_URL.format(",".join(urllib.request.quote(s) for s in symbols), urllib.request.quote(crumb))
+    with opener.open(urllib.request.Request(url, headers=HEADERS), timeout=20) as r:
+        data = json.load(r)
+    now = time.time()
+    out = {}
+    for q in data["quoteResponse"]["result"]:
+        t = q.get("earningsTimestampStart")
+        if t and t > now - 86400:  # only upcoming dates (today included)
+            out[q["symbol"]] = {"t": t, "est": bool(q.get("isEarningsDateEstimate"))}
+    return out
 
 
 def pct(a, b):
@@ -113,6 +143,7 @@ def build(symbol, name, group):
         "name": name,
         "group": group,
         "currency": meta.get("currency"),
+        "tz": meta.get("exchangeTimezoneName"),
         "price": round(price, 4),
         "time": meta.get("regularMarketTime"),
         "day": pct(price, prev),
@@ -145,6 +176,14 @@ def main():
         time.sleep(0.3)
     if not out:
         sys.exit("Keine Kursdaten erhalten – quotes.js bleibt unverändert.")
+    try:
+        earnings = fetch_earnings([q["symbol"] for q in out if q["group"] != "Markt"])
+        for q in out:
+            if q["symbol"] in earnings:
+                q["earnings"] = earnings[q["symbol"]]
+        print(f"{len(earnings)} earnings dates")
+    except Exception as e:  # earnings dates are optional
+        print(f"ERROR earnings dates: {e}", file=sys.stderr)
     payload = {"updated": int(time.time()), "failed": failed, "quotes": out}
     OUT.write_text("// automatisch erzeugt von scripts/update_quotes.py – nicht von Hand ändern\n"
                    "window.QUOTES = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n",

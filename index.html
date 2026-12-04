@@ -48,21 +48,13 @@ header{display:grid;gap:14px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 
 .tag{display:inline-block;font-family:var(--f-mono);font-size:.7rem;padding:1px 6px;border-radius:3px;border:1px solid currentColor;white-space:nowrap;vertical-align:1px}
-.t-ok{color:var(--buy)} .t-cal{color:var(--half)} .t-est{color:var(--muted)}
+.t-ok{color:var(--buy)} .t-cal{color:var(--half)} .t-est{color:var(--muted)} .t-bad{color:var(--sell)}
 .act{font-weight:600}
 .act.buy{color:var(--buy)} .act.sell{color:var(--sell)} .act.half{color:var(--half)}
 
 section{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .sechead{display:grid;gap:6px}
 
-/* Heute-Panel */
-.now{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;display:grid;gap:14px}
-.now-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.now ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.now li{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:baseline;font-size:.92rem}
-.now li .mono{color:var(--muted);font-size:.82rem}
-.chips{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;align-items:flex-start}
-.chip{font-family:var(--f-mono);font-size:.8rem;padding:3px 8px;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
 
 /* Gantt */
 .scroller{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
@@ -133,10 +125,8 @@ td.d{white-space:nowrap}
 .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .stamp{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
 .stamp.old{color:var(--sell)}
-.mkt{display:flex;flex-wrap:wrap;gap:10px 22px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:.9rem}
-.mkt b{font-family:var(--f-mono);font-weight:500}
 #qt table{min-width:900px}
-#qt td,#qt th{padding:8px 10px;vertical-align:middle}
+#qt td,#qt th{padding:8px 7px;vertical-align:middle}
 #qt th.n,#qt td.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 #qt th button{font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;background:none;border:0;padding:0;cursor:pointer}
 #qt th button:hover{color:var(--accent)}
@@ -149,8 +139,7 @@ td.d{white-space:nowrap}
 .spark{display:block}
 .sig{font-size:.84rem;white-space:nowrap}
 .st{font-size:.8rem;color:var(--muted);white-space:nowrap}
-.chip .up,.chip .dn{font-weight:600}
-#qt table{min-width:1040px}
+#qt table{min-width:1160px}
 /* Quotes section breaks out of the reading column so the table fits without horizontal scrolling */
 #kurse{--qw:min(1400px,calc(100vw - 48px));width:var(--qw);margin-left:calc((100% - var(--qw)) / 2)}
 #kurse .lede,#kurse .note{max-width:68ch}
@@ -160,6 +149,9 @@ td.d{white-space:nowrap}
 .stopv{font-weight:600}
 #qt td small.sub{display:block;color:var(--muted);font-size:.74rem;font-weight:400}
 .hit{color:var(--sell);font-weight:600}
+#qt td.ss{white-space:nowrap;font-size:.84rem}
+#qt td.ss small{display:block;color:var(--muted);font-size:.74rem}
+.g-label small{white-space:nowrap}
 
 </style>
 
@@ -168,11 +160,16 @@ td.d{white-space:nowrap}
 <header>
   <div class="eyebrow">Saisonalität × Quartalszahlen · Okt 2026 – Mai 2027</div>
   <h1>Saisonaler Fahrplan 2026/27</h1>
-  <p class="lede">Wann man welche saisonalen Aktien kauft, wann man rund um die Quartalszahlen reduziert und wann man wieder verkauft. Die Zeitfenster beruhen auf Saisonalitätsmustern der letzten 10–20 Jahre und sind auf ±1–2 Wochen genau. Keine Anlageberatung.</p>
+  <p class="lede">Wann man welche saisonalen Aktien kauft, wann man rund um die Quartalszahlen reduziert und wann man wieder verkauft. Jeder Titel hat ein eigenes Zeitfenster. Es ist an den Kursen der letzten 20 Jahre geprüft: Wie oft hat der Titel im Fenster gewonnen und wie oft war er besser als der S&amp;P 500? Titel, deren Saisonalität sich nicht bestätigt, sind aus dem Fahrplan genommen. Die Fenster sind auf ±1–2 Wochen genau. Keine Anlageberatung.</p>
   <div class="legend">
     <span><span class="tag t-ok">bestätigt</span> vom Unternehmen</span>
-    <span><span class="tag t-cal">Kalender</span> Schätzung von Kalenderdiensten</span>
-    <span><span class="tag t-est">geschätzt</span> aus dem üblichen Rhythmus</span>
+    <span><span class="tag t-cal">Kalender</span> Schätzung von Yahoo Finance</span>
+    <span><span class="tag t-est">geschätzt</span> aus dem üblichen Rhythmus (noch kein Termin bei Yahoo)</span>
+  </div>
+  <div class="legend">
+    <span><span class="tag t-ok">Saison stark</span> ≥ 75 % Gewinnjahre und ≥ 60 % besser als S&amp;P 500</span>
+    <span><span class="tag t-cal">Saison mittel</span> ≥ 65 % Gewinnjahre und ≥ 50 % besser als S&amp;P 500</span>
+    <span><span class="tag t-bad">Saison schwach</span> darunter · kein Trade</span>
   </div>
 </header>
 
@@ -193,36 +190,22 @@ td.d{white-space:nowrap}
   <button class="more" type="button" id="t-more"></button>
 </section>
 
-<section class="now" id="now" aria-live="polite">
-  <div class="sechead">
-    <div class="eyebrow" id="now-date">Stand heute</div>
-    <h2>Was jetzt ansteht</h2>
-  </div>
-  <div class="now-grid">
-    <div style="display:grid;gap:8px;min-width:0">
-      <h3>Aktuell im Depot</h3>
-      <div class="chips" id="now-active"></div>
-    </div>
-  </div>
-</section>
-
 <section id="kurse">
   <div class="sechead">
     <div class="eyebrow">Aktuelle Kurse · Tag · Woche · Monat</div>
     <h2>Kurse und Signale</h2>
     <p class="lede">Kursveränderung seit gestern, seit einer Woche und seit einem Monat, dazu der Trend-Check aus Regel 1 und ein Stop-Vorschlag aus Regel 3. Das Signal verbindet den Fahrplan mit dem aktuellen Kurs.</p>
   </div>
-  <div class="mkt" id="q-mkt"></div>
   <div class="qbar">
     <div class="seg" role="group" aria-label="Filter">
-      <button type="button" data-f="relevant" aria-pressed="true">Jetzt relevant</button>
+      <button type="button" data-f="relevant" aria-pressed="false">Jetzt relevant</button>
       <button type="button" data-f="active" aria-pressed="false">Im Depot</button>
-      <button type="button" data-f="all" aria-pressed="false">Alle</button>
+      <button type="button" data-f="all" aria-pressed="true">Alle</button>
     </div>
     <span class="stamp" id="q-stamp"></span>
   </div>
   <div class="tbl" id="qt"></div>
-  <p class="note">Kurse von Yahoo Finance, Schlusskurse bzw. letzter verfügbarer Kurs, nicht in Echtzeit. <strong>Trend</strong> = Kurs über der 20-Tage-Linie. <strong>Einstieg</strong>: eigenen Kaufkurs eintragen (Enter oder Feld verlassen, leeren = löschen). Er wird nur in diesem Browser gespeichert. <strong>Stop</strong> = Einstieg minus 2× ATR(14), mit der ATR vom Tag der Eingabe fest eingefroren; ab +8 % Gewinn steht der Stop auf dem Einstandskurs. Ohne Einstieg zeigt die Spalte nur einen Vorschlag (aktueller Kurs minus 2× ATR). Aktualisieren: <code>python scripts/update_quotes.py</code> (läuft auf GitHub automatisch).</p>
+  <p class="note">Kurse von Yahoo Finance, Schlusskurse bzw. letzter verfügbarer Kurs, nicht in Echtzeit. <strong>Saison</strong> = Gewinnjahre im eigenen Fenster der letzten 20 Jahre und Median-Rendite; Maus über den Wert zeigt die einzelnen Jahre. Aktualisieren: <code>python scripts/update_seasonality.py</code>. <strong>Zahlen</strong> = nächster Quartalstermin laut Yahoo; er ersetzt den geschätzten Plantermin, und Halbieren, Einstieg oder Ausstieg rund um die Zahlen verschieben sich mit. <strong>Trend</strong> = Kurs über der 20-Tage-Linie. <strong>Einstieg</strong>: eigenen Kaufkurs eintragen (Enter oder Feld verlassen, leeren = löschen). Er wird nur in diesem Browser gespeichert. <strong>Stop</strong> = Einstieg minus 2× ATR(14), mit der ATR vom Tag der Eingabe fest eingefroren; ab +8 % Gewinn steht der Stop auf dem Einstandskurs. Ohne Einstieg zeigt die Spalte nur einen Vorschlag (aktueller Kurs minus 2× ATR). Aktualisieren: <code>python scripts/update_quotes.py</code> (läuft auf GitHub automatisch).</p>
 </section>
 
 <section>
@@ -256,6 +239,8 @@ td.d{white-space:nowrap}
 
 </div>
 
+<script src="plan.js"></script>
+<script src="seasonality.js"></script>
 <script src="quotes.js"></script>
 <script>
 (function(){
@@ -266,27 +251,27 @@ td.d{white-space:nowrap}
   const pct = t => ((t - START) / span * 100);
   const fmt = t => { const x=new Date(t); return x.getUTCDate()+"."+(x.getUTCMonth()+1)+"."; };
 
-  // Segmente: [von, bis, "full"|"half"]
-  // Zahlen: [datum, "ok"|"cal"|"est", wer (optional), Hinweis (optional)]
-  const rows = [
-    {n:"AMZN", l:["Amazon","AMZN"], seg:[["2026-10-30","2026-12-12","full"]], earn:[["2026-10-29","ok","","nach Börsenschluss"]]},
-    {n:"AAPL", l:["Apple","AAPL"], seg:[["2026-11-03","2027-01-08","full"]], earn:[["2026-11-02","ok","","nach Börsenschluss"]]},
-    {n:"NVDA", l:["Nvidia","NVDA"], seg:[["2026-10-26","2026-11-16","full"],["2026-11-17","2026-12-04","half"]], earn:[["2026-11-18","cal","","nach Börsenschluss · vorher halbieren"]]},
-    {n:"AMD/ASML", l:["Halbleiter","AMD · ASML"], seg:[["2026-10-26","2026-12-04","full"]], earn:[["2026-11-04","est","AMD","erst danach kaufen"]]},
-    {n:"WMT", l:["Walmart","WMT"], seg:[["2026-10-26","2026-11-17","full"],["2026-11-18","2026-11-20","half"],["2026-11-21","2026-12-29","full"]], earn:[["2026-11-19","cal","","vor Börseneröffnung · vorher halbieren"]]},
-    {n:"COST", l:["Costco","COST"], seg:[["2026-10-28","2026-12-09","full"]], earn:[["2026-12-10","cal","","vorher ganz aussteigen"],["2027-03-04","est","","kein Trade, saisonal schwach"]]},
-    {n:"DE", l:["Landmaschinen","DE"], seg:[["2026-11-30","2027-02-16","full"],["2027-02-17","2027-02-22","half"],["2027-02-23","2027-04-30","full"]], earn:[["2026-11-25","est","","vorher nicht kaufen, reagiert heftig"],["2027-02-19","est","","vorher halbieren"],["2027-05-14","est","","vorher verkaufen"]]},
-    {n:"IWM", l:["Small Caps USA","IWM"], seg:[["2026-12-15","2027-03-05","full"]], earn:[]},
-    {n:"NEM/GOLD", l:["Goldminen","NEM · B"], seg:[["2026-12-21","2027-02-17","full"]], earn:[["2027-02-12","est","Barrick (B)","vorher verkaufen"],["2027-02-19","est","NEM","vorher verkaufen"]]},
-    {n:"NTR/CF", l:["Dünger","NTR · CF"], seg:[["2027-01-04","2027-02-15","full"],["2027-02-16","2027-02-22","half"],["2027-02-23","2027-05-05","full"]], earn:[["2027-02-18","est","","vorher halbieren, bei gutem Ausblick aufstocken"]]},
-    {n:"BKNG/DAL", l:["Reisen & Airlines","BKNG · DAL"], seg:[["2027-01-15","2027-02-21","full"],["2027-02-22","2027-02-26","half"],["2027-02-27","2027-04-15","full"]], earn:[["2027-01-13","est","DAL","Startsignal · erst danach kaufen"],["2027-02-24","est","BKNG","vorher halbieren"]]},
-    {n:"HD/LOW", l:["Baumärkte","HD · LOW"], seg:[["2027-01-25","2027-02-20","full"],["2027-02-21","2027-02-27","half"],["2027-02-28","2027-05-05","full"]], earn:[["2027-02-23","est","HD","vorher halbieren"],["2027-02-24","est","LOW","vorher halbieren"]]},
-    {n:"Öl/VLO", l:["Öl & Raffinerien","XOM · CVX · VLO"], seg:[["2027-02-02","2027-04-26","full"],["2027-04-27","2027-05-05","half"]], earn:[["2027-01-28","est","VLO","erst danach kaufen"],["2027-01-29","est","XOM/CVX","erst danach kaufen"],["2027-04-30","est","XOM/CVX","vorher halbieren"]]},
-    {n:"URTH", l:["MSCI World","URTH"], seg:[["2026-11-23","2027-04-30","full"]], earn:[]},
-    {n:"Defensiv", l:["Defensiv","XLV · XLP · CH-Titel"], seg:[["2027-05-05","2027-06-01","full"]], earn:[], open:true}
-  ];
-  const lab = r => r.l[0];                                     // "Goldminen"
-  const labT = r => r.l[0]===r.l[1] ? r.l[0] : `${r.l[0]} (${r.l[1].replace(/ · /g,", ")})`; // "Goldminen (NEM, B)"
+  // Plan: one row per symbol, see plan.js
+  const PLAN = window.PLAN || {rows:[],rejected:[]};
+  const rows = PLAN.rows;
+  const rejected = PLAN.rejected || [];
+  const lab = r => r.name;                                     // "Newmont"
+  const labT = r => `${r.name} (${r.n})`;                      // "Newmont (NEM)"
+
+  // Seasonality check per symbol (seasonality.js)
+  const SEASON = (window.SEASON && window.SEASON.symbols) || {};
+  const planWindow = r => r.check || [r.seg[0][0].slice(5), r.seg[r.seg.length-1][1].slice(5)];
+  const seasonOf = r => {
+    const s = SEASON[r.n];
+    if(!s) return null;
+    const w = planWindow(r);
+    return {...s, stale: s.window[0]!==w[0] || s.window[1]!==w[1]};
+  };
+  const rating = s => !s ? null
+    : s.stale ? ["t-est","Saison neu prüfen"]
+    : (s.win>=75 && (s.beat??0)>=60) ? ["t-ok","Saison stark"]
+    : (s.win<65 || (s.beat??0)<50) ? ["t-bad","Saison schwach"]
+    : ["t-cal","Saison mittel"];
   // Marktereignisse: [datum, text, senkrechte Linie in der Zeitachse?]
   const marketEvents = [
     ["2026-11-03","US-Zwischenwahlen (Midterms)",true],
@@ -315,6 +300,63 @@ td.d{white-space:nowrap}
   ];
   const ST = {ok:["t-ok","bestätigt"],cal:["t-cal","Kalender"],est:["t-est","geschätzt"]};
 
+  // ── Live earnings dates (quotes.js, from Yahoo) replace the estimated plan dates ──
+  const DAY = 864e5;
+  const Q = (window.QUOTES && window.QUOTES.quotes) || [];
+  const iso = t => new Date(t).toISOString().slice(0,10);
+  // calendar day and hour of a timestamp at the exchange
+  const atExchange = (ts,tz) => {
+    const p = new Intl.DateTimeFormat("en-CA",{timeZone:tz||"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date(ts*1000));
+    const g = k => p.find(x=>x.type===k).value;
+    return {t:d(`${g("year")}-${g("month")}-${g("day")}`), h:+g("hour")};
+  };
+  const SESSION = /^(nach Börsenschluss|vor Börseneröffnung)( · )?/;
+  const withSession = (note,h) => [h<12?"vor Börseneröffnung":h>=16?"nach Börsenschluss":"", (note||"").replace(SESSION,"")].filter(Boolean).join(" · ");
+  const liveOf = sym => { const q = Q.find(x=>x.symbol===sym); return q && q.earnings ? {...atExchange(q.earnings.t,q.tz), st:q.earnings.est?"cal":"ok", q} : null; };
+  const MATCH = 35*DAY, MOVE = 5*DAY;   // same quarter / segment bounds tied to the earnings date
+  const usedLive = new Set();
+  rows.forEach(r=>{
+    const L = liveOf(r.n);
+    if(!L) return;
+    usedLive.add(r.n);
+    const i = r.earn.findIndex(([e])=>Math.abs(d(e)-L.t)<=MATCH);
+    if(i<0){
+      // no planned date for this quarter: only relevant if it falls into the window (the table shows it anyway)
+      if(r.seg.some(([a,b])=>L.t>=d(a)-MOVE&&L.t<=d(b)))
+        r.earn.push([iso(L.t), L.st, withSession("fällt ins Fenster · Plan prüfen (Regel 4)",L.h), {auto:true}]);
+      return;
+    }
+    const [e,,note] = r.earn[i], pe = d(e), delta = L.t - pe;
+    r.earn[i] = [iso(L.t), L.st, withSession(note,L.h), delta ? {plan:pe} : {}];
+    if(!delta) return;
+    // move halving/entry/exit bounds that hang on this earnings date; never the window's outer bounds on the far side
+    const first = r.seg[0], last = r.seg[r.seg.length-1];
+    r.seg.forEach(sg=>[0,1].forEach(k=>{
+      const b = d(sg[k]);
+      if(Math.abs(b-pe)>MOVE) return;
+      if(sg===first && k===0 && b<pe) return;
+      if(sg===last && k===1 && b>pe) return;
+      sg[k] = iso(b+delta);
+    }));
+    r.seg = r.seg.filter(([a,b])=>d(a)<=d(b));
+  });
+  // watchlist earnings: update matching entries, add missing ones
+  const symOf = who => { const m = /\(([^)]+)\)/.exec(who); return m && m[1]; };
+  watchEvents.forEach(w=>{
+    if(!/Quartalszahlen|Jahreszahlen/.test(w[3])) return;
+    const q = Q.find(x=>x.symbol.split(".")[0]===symOf(w[2]));
+    const L = q && liveOf(q.symbol);
+    if(!L || Math.abs(d(w[0])-L.t)>MATCH) return;
+    usedLive.add(q.symbol);
+    if(L.t!==d(w[0])) w[4] = d(w[0]);
+    w[0] = iso(L.t); w[1] = L.st;
+  });
+  Q.forEach(q=>{
+    if(usedLive.has(q.symbol) || q.group==="Markt") return;
+    const L = liveOf(q.symbol);
+    if(L && L.t<=END) watchEvents.push([iso(L.t), L.st, `${q.name} (${q.symbol})`, `Quartalszahlen (${withSession("",L.h)||"Zeit offen"})`]);
+  });
+
   // Gantt zeichnen
   const g = document.getElementById("gantt");
   const months = ["Okt","Nov","Dez","Jan","Feb","Mär","Apr","Mai"];
@@ -336,10 +378,12 @@ td.d{white-space:nowrap}
       const last = r.seg[r.seg.length-1][1];
       t += `<div class="exit" style="left:calc(${pct(d(last))}% - 1px)" title="Ausstieg ${labT(r)} ${fmt(d(last))}"></div>`;
     }
-    r.earn.forEach(([e,st,who])=>{
-      t += `<div class="earn${st==="ok"?" ok":""}" style="left:${pct(d(e))}%" title="Quartalszahlen ${who||r.n} ${fmt(d(e))} (${ST[st][1]})"></div>`;
+    r.earn.forEach(([e,st])=>{
+      t += `<div class="earn${st==="ok"?" ok":""}" style="left:${pct(d(e))}%" title="Quartalszahlen ${labT(r)} ${fmt(d(e))} (${ST[st][1]})"></div>`;
     });
-    body += `<div class="g-row"><div class="g-label">${lab(r)}${r.l[1]!==r.l[0]?`<small>${r.l[1]}</small>`:""}</div><div class="g-track">${t}</div></div>`;
+    const s = seasonOf(r), rt = rating(s);
+    const sTxt = s ? ` · <span class="${rt[0]}" title="${rt[1]}: ${s.win} % Gewinnjahre in ${s.n} Jahren">${s.win} % ${rt[1].replace("Saison ","")}</span>` : "";
+    body += `<div class="g-row"><div class="g-label">${lab(r)}<small>${r.n}${sTxt}</small></div><div class="g-track">${t}</div></div>`;
   });
   g.innerHTML = head + body;
 
@@ -356,24 +400,9 @@ td.d{white-space:nowrap}
   }
   g.appendChild(overlay);
 
-  const DAY = 864e5;
-  // Heute-Panel: aktive Positionen und nächste Ereignisse
-  document.getElementById("now-date").textContent = "Stand " + fmt(today) + now.getFullYear();
-  const active = rows.filter(r=>r.seg.some(([a,b])=>today>=d(a)&&today<=d(b)));
-  const act = document.getElementById("now-active");
-  const Q = (window.QUOTES && window.QUOTES.quotes) || [];
   const nf = (v,dig=2) => v==null ? "–" : v.toLocaleString("de-CH",{minimumFractionDigits:dig,maximumFractionDigits:dig});
   const pf = v => v==null ? '<span style="color:var(--muted)">–</span>'
     : `<span class="${v>0?"up":v<0?"dn":""}">${v>0?"+":v<0?"−":""}${nf(Math.abs(v),1)} %</span>`;
-  const avg = a => { const x=a.filter(v=>v!=null); return x.length ? x.reduce((s,v)=>s+v,0)/x.length : null; };
-  act.innerHTML = active.length
-    ? active.map(r=>{
-        const s=r.seg.find(([a,b])=>today>=d(a)&&today<=d(b));
-        const qs=Q.filter(q=>q.group===r.n);
-        const day=qs.length?avg(qs.map(q=>q.day)):null;
-        return `<span class="chip">${lab(r)}${s[2]==="half"?" · halb":""}${day!=null?" "+pf(day):""}</span>`;
-      }).join("")
-    : '<span style="color:var(--muted);font-size:.92rem">Noch keine Position offen. Die ersten Einstiege folgen in den nächsten Tagen.</span>';
 
   // ── Wichtige Termine ───────────────────────────────────────────────
   const ev = []; // {t, k, txt, st, note}
@@ -387,10 +416,12 @@ td.d{white-space:nowrap}
       else if(prev && prev[2]==="half") ev.push({t:wk(d(a),1),k:"buy",txt:`${labT(r)} wieder aufstocken`,note:"wenn die Reaktion auf die Zahlen gut ist"});
       if(i===r.seg.length-1 && !r.open) ev.push({t:wk(d(b),0),k:"sell",txt:`${labT(r)} verkaufen`,note:"Zeitstopp"});
     });
-    r.earn.forEach(([e,st,who,note])=>ev.push({t:d(e),k:"earn",txt:`Quartalszahlen ${who||r.n}`,st,note}));
+    r.earn.forEach(([e,st,note,m])=>ev.push({t:d(e),k:"earn",txt:`Quartalszahlen ${labT(r)}`,st,
+      note:note+(m&&m.plan?` · verschoben, Plan war ${fmt(m.plan)}`:"")}));
   });
   marketEvents.forEach(([e,l])=>ev.push({t:d(e),k:"mkt",txt:l}));
-  watchEvents.forEach(([e,st,who,txt])=>ev.push({t:d(e),k:st?"earn":"mkt",txt:`${who}: ${txt}`,st,note:"Watchlist"}));
+  watchEvents.forEach(([e,st,who,txt,was])=>ev.push({t:d(e),k:st?"earn":"mkt",txt:`${who}: ${txt}`,st,
+    note:"Watchlist"+(was?` · verschoben, Plan war ${fmt(was)}`:"")}));
   const order = {mkt:0,earn:1,sell:2,half:3,buy:4};
   ev.sort((a,b)=>a.t-b.t || order[a.k]-order[b.k]);
   const KL = {buy:["act buy","Kaufen"],half:["act half","Halbieren"],sell:["act sell","Verkaufen"],earn:["","Zahlen"],mkt:["","Markt"]};
@@ -457,28 +488,8 @@ td.d{white-space:nowrap}
     const p=pts.map((v,i)=>`${(i/(pts.length-1)*w).toFixed(1)},${(h-2-(v-mn)/rg*(h-4)).toFixed(1)}`).join(" ");
     return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${p}" fill="none" stroke="var(${up?"--buy":"--sell"})" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
   };
-  const rowOf = n => rows.find(r=>r.n===n);
-
-  // Marktlage (S&P 500) – volle oder halbe Positionen
-  const spx = Q.find(q=>q.symbol==="^GSPC");
-  const mkt = document.getElementById("q-mkt");
-  if(spx){
-    const o200 = spx.sma200!=null && spx.price>spx.sma200, o50 = spx.sma50!=null && spx.price>spx.sma50;
-    mkt.innerHTML = `<span>S&amp;P 500 <b>${nf(spx.price,0)}</b></span>
-      <span>Tag ${pf(spx.day)}</span><span>Woche ${pf(spx.week)}</span><span>Monat ${pf(spx.month)}</span>
-      <span class="act ${o50?"buy":"half"}">${o50?"über":"unter"} 50-Tage-Linie</span>
-      <span class="act ${o200?"buy":"sell"}">${o200?"über 200-Tage-Linie · volle Positionen ok":"unter 200-Tage-Linie · nur halbe Positionen"}</span>`;
-  }
-  // Gold price (front-month future) as its own line in the market bar
-  const gold = Q.find(q=>q.symbol==="GC=F");
-  if(gold){
-    const gTrend = gold.sma20!=null ? (gold.price>gold.sma20) : null;
-    mkt.insertAdjacentHTML("beforeend", `<span style="flex-basis:100%;height:0"></span>
-      <span>Gold <b>$${nf(gold.price,0)}</b> <small style="color:var(--muted)">/ Unze</small></span>
-      <span>Tag ${pf(gold.day)}</span><span>Woche ${pf(gold.week)}</span><span>Monat ${pf(gold.month)}</span>
-      ${gTrend==null?"":`<span class="act ${gTrend?"buy":"half"}">${gTrend?"über":"unter"} 20-Tage-Linie</span>`}`);
-  }
-  if(!spx && !gold) mkt.hidden = true;
+  const rowOf = sym => rows.find(r=>r.n===sym);
+  const rejOf = sym => rejected.find(r=>r.n===sym);
 
   // ── Own entry prices (stored only in this browser) ────────────────
   const EKEY = "tp-entries";
@@ -498,21 +509,29 @@ td.d{white-space:nowrap}
     return {entry:e.p, gain, stop, be:!!e.be, hit: stop!=null && q.price <= stop, dist: stop!=null ? (q.price-stop)/q.price*100 : null};
   };
 
-  let filter = "relevant", sortKey = null, sortDir = "desc";
+  let filter = "all", sortKey = null, sortDir = "desc";
   function renderQuotes(){
     if(!Q.length){
       qt.innerHTML = '<p style="padding:16px;margin:0;color:var(--muted)">Keine Kursdaten gefunden. <code>python scripts/update_quotes.py</code> ausführen, damit <code>quotes.js</code> entsteht.</p>';
       return;
     }
-    let list = Q.filter(q=>q.group!=="Markt").map(q=>{ const r=q.group==="Watchlist"?"watch":rowOf(q.group), st=status(r); return {q,r,st,sig:signal(q,st)}; });
+    let list = Q.filter(q=>q.group!=="Markt").map(q=>{ const r=rowOf(q.symbol)||"watch", st=status(r); return {q,r,st,sig:signal(q,st)}; });
     const owned = x => !!entries[x.q.symbol];
     if(filter==="active") list = list.filter(x=>x.st.k==="in" || owned(x));
     if(filter==="relevant") list = list.filter(x=>x.st.k==="in" || owned(x) || x.st.k==="watch" || (x.st.k==="pre" && x.st.toEntry<=30));
     let html = `<table><thead><tr><th>Titel</th><th class="n">Kurs</th>`+
       ["day:Tag","week:Woche","month:Monat"].map(s=>{const [k,l]=s.split(":");return `<th class="n"><button type="button" data-k="${k}"${sortKey===k?` data-dir="${sortDir}"`:""}>${l}</button></th>`;}).join("")+
-      `<th>30 Tage</th><th class="n">20T-Linie</th><th class="n">Einstieg</th><th class="n">Stop-Loss</th><th>Fahrplan</th><th>Signal</th></tr></thead><tbody>`;
-    const line = ({q,st,sig})=>{
+      `<th>30 Tage</th><th>Saison</th><th class="n">20T-Linie</th><th class="n">Einstieg</th><th class="n">Stop-Loss</th><th>Fahrplan</th><th>Signal</th></tr></thead><tbody>`;
+    const line = ({q,r,st,sig})=>{
+      const rj = rejOf(q.symbol);
+      const sr = r!=="watch" ? r : rj;
+      const s = sr ? seasonOf(sr) : null, rt = rating(s);
+      const seasonCell = s
+        ? `<span class="tag ${rt[0]}" title="${s.years.map(([y,v])=>`${y}: ${v>0?"+":""}${nf(v,1)} %`).join("\n")}">${s.win} % · ${s.years.filter(([,v])=>v>0).length}/${s.n} J.</span>`+
+          `<small title="geprüftes Fenster ${s.window[0].split("-").reverse().join(".")}.–${s.window[1].split("-").reverse().join(".")}.">Median ${pf(s.median)}${s.beat!=null?` · ${s.beat} % > S&amp;P`:""}</small>`
+        : '<span style="color:var(--muted)">–</span>';
       const my = stopOf(q);
+      if(rj && st.k==="watch") sig = ['st','kein saisonaler Trade'];
       if(my && my.hit) sig = ['act sell','Stop erreicht · verkaufen'];
       const stopCell = my
         ? (my.stop==null ? "–"
@@ -522,14 +541,14 @@ td.d{white-space:nowrap}
           : `<span style="color:var(--muted)">${nf(q.price-2*q.atr14)}</span><small class="sub">Vorschlag (−${nf(2*q.atr14/q.price*100,1)} %)</small>`);
       const entryCell = `<input class="entry${my?" set":""}" type="text" inputmode="decimal" data-sym="${q.symbol}" value="${my?nf(my.entry):""}" placeholder="Kaufkurs" aria-label="Einstiegspreis ${q.symbol}">`+
         (my ? `<small class="sub">${pf(my.gain)}</small>` : "");
-      const plan = st.k==="in" ? (st.half?"im Depot · halb":"im Depot") : st.k==="pre" ? `ab ${fmt(st.start)}` : st.k==="done"?"verkauft":st.k==="watch"?"Watchlist":"";
+      const plan = st.k==="in" ? (st.half?"im Depot · halb":"im Depot") : st.k==="pre" ? `ab ${fmt(st.start)}` : st.k==="done"?"verkauft":st.k==="watch"?(rj?"Saison nicht bestätigt":"Watchlist"):"";
       const cur = q.currency==="USD"?"$":q.currency==="CHF"?"CHF ":q.currency==="EUR"?"€":(q.currency||"")+" ";
       return `<tr><td class="nm"><span class="mono" style="font-weight:600">${q.symbol}</span><small>${q.name}</small></td>
         <td class="n">${cur}${nf(q.price)}</td><td class="n">${pf(q.day)}</td><td class="n">${pf(q.week)}</td><td class="n">${pf(q.month)}</td>
-        <td>${spark(q.spark,(q.month ?? q.week ?? q.day ?? 0)>=0)}</td>
+        <td>${spark(q.spark,(q.month ?? q.week ?? q.day ?? 0)>=0)}</td><td class="ss">${seasonCell}</td>
         <td class="n">${q.sma20==null?"–":`<span class="${q.price>q.sma20?"up":"dn"}">${q.price>q.sma20?"▲":"▼"}</span> ${nf(q.sma20)}`}</td>
         <td class="n">${entryCell}</td><td class="n">${stopCell}</td>
-        <td class="st">${plan}${q.group!==q.symbol && q.group!=="Watchlist" ? `<small style="display:block">Gruppe ${lab(rowOf(q.group))}</small>` : ""}</td><td class="sig"><span class="${sig[0]}">${sig[1]}</span></td></tr>`;
+        <td class="st">${plan}${(L=>L?`<small style="display:block">Zahlen ${fmt(L.t)} <span class="tag ${ST[L.st][0]}">${ST[L.st][1]}</span></small>`:"")(liveOf(q.symbol))}</td><td class="sig"><span class="${sig[0]}">${sig[1]}</span></td></tr>`;
     };
     if(sortKey){
       list.sort((a,b)=>((a.q[sortKey]??-1e9)-(b.q[sortKey]??-1e9))*(sortDir==="asc"?1:-1));
@@ -539,16 +558,17 @@ td.d{white-space:nowrap}
       const sections = [
         ["Im Depot", x=>x.st.k==="in" || owned(x), x=>x.st.toExit ?? 1e9],
         ["Nächste Einstiege", x=>x.st.k==="pre" && !owned(x), x=>x.st.toEntry],
-        ["Watchlist · kein saisonales Fenster", x=>x.st.k==="watch" && !owned(x), ()=>0],
+        ["Watchlist · kein saisonales Fenster", x=>x.st.k==="watch" && !rejOf(x.q.symbol) && !owned(x), ()=>0],
+        ["Saisonalität nicht bestätigt · kein Trade", x=>x.st.k==="watch" && rejOf(x.q.symbol) && !owned(x), ()=>0],
         ["Fenster vorbei", x=>x.st.k==="done" && !owned(x), ()=>0]
       ];
       sections.forEach(([title,test,key])=>{
         const items = list.filter(test).sort((a,b)=>key(a)-key(b));
         if(!items.length) return;
-        html += `<tr class="grp"><td colspan="11">${title}</td></tr>` + items.map(line).join("");
+        html += `<tr class="grp"><td colspan="12">${title}</td></tr>` + items.map(line).join("");
       });
     }
-    if(!list.length) html += '<tr><td colspan="11" style="color:var(--muted)">Keine Titel in diesem Filter.</td></tr>';
+    if(!list.length) html += '<tr><td colspan="12" style="color:var(--muted)">Keine Titel in diesem Filter.</td></tr>';
     qt.innerHTML = html + "</tbody></table>";
     qt.querySelectorAll("input.entry").forEach(inp=>{
       const commit = ()=>{
