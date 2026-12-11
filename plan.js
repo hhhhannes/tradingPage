@@ -21,7 +21,7 @@ window.PLAN = {
   {"n":"BKNG","name":"Booking","seg":[["2027-01-15","2027-02-21","full"],["2027-02-22","2027-02-26","half"],["2027-02-27","2027-04-15","full"]],"earn":[["2027-02-24","est","vorher halbieren"]]},
   {"n":"CVX","name":"Chevron","seg":[["2027-02-02","2027-04-26","full"],["2027-04-27","2027-05-05","half"]],"earn":[["2027-01-29","est","erst danach kaufen"],["2027-04-30","est","vorher halbieren"]]},
   {"n":"VLO","name":"Valero","seg":[["2027-02-02","2027-03-31","full"]],"earn":[["2027-01-28","est","erst danach kaufen"]]},
-  {"n":"URTH","name":"MSCI World ETF","seg":[["2026-11-23","2027-04-30","full"]],"earn":[]},
+  {"n":"EUNL.DE","name":"iShares Core MSCI World","seg":[["2026-11-23","2027-04-30","full"]],"earn":[]},
   {"n":"XLV","name":"Health Care ETF","seg":[["2027-05-05","2027-06-01","full"]],"earn":[],"open":true,"check":["05-05","10-31"]},
   {"n":"XLP","name":"Basiskonsum ETF","seg":[["2027-05-05","2027-06-01","full"]],"earn":[],"open":true,"check":["05-05","10-31"]},
   {"n":"NESN.SW","name":"Nestlé","seg":[["2027-05-05","2027-06-01","full"]],"earn":[],"open":true,"check":["05-05","10-31"]}

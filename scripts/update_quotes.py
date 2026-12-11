@@ -33,7 +33,7 @@ TICKERS = [
     ("XLV", "Health Care ETF", "Plan"),
     ("XLP", "Basiskonsum ETF", "Plan"),
     ("NESN.SW", "Nestlé", "Plan"),
-    ("URTH", "MSCI World ETF", "Plan"),
+    ("EUNL.DE", "iShares Core MSCI World", "Plan"),
     # seasonality not confirmed (see plan.js "rejected"): quotes only
     ("B", "Barrick", "Watchlist"),
     ("DAL", "Delta Air Lines", "Watchlist"),
@@ -48,8 +48,16 @@ TICKERS = [
     ("MU", "Micron", "Watchlist"),
     ("VACN.SW", "VAT Group", "Watchlist"),
     ("SPCX", "SpaceX", "Watchlist"),
+    ("TSM", "TSMC", "Watchlist"),
+    ("BW", "Babcock & Wilcox", "Watchlist"),
+    ("AMAT", "Applied Materials", "Watchlist"),
+    ("CFR.SW", "Richemont", "Watchlist"),
     ("^GSPC", "S&P 500", "Markt"),
     ("GC=F", "Gold (USD/Unze)", "Watchlist"),
+    ("SI=F", "Silber (USD/Unze)", "Watchlist"),
+    ("BZ=F", "Brent-Öl (Future)", "Watchlist"),
+    ("BTC-USD", "Bitcoin (BTC/USD)", "Watchlist"),
+    ("EURCHF=X", "EUR/CHF", "Watchlist"),
 ]
 
 URL = "https://query1.finance.yahoo.com/v8/finance/chart/{}?range=1y&interval=1d"
